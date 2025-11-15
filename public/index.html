@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 COUP - The Ultimate Card Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --duke: #2E5C8A;
+            --assassin: #8B0000;
+            --contessa: #9932CC;
+            --captain: #FF6347;
+            --ambassador: #FFD700;
+            --income: #51CF66;
+            --foreign-aid: #4C6EF5;
+            --coup: #FF6B6B;
+            
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --card-bg: #ffffff;
+            --shadow: rgba(15, 23, 42, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1600px;
+        }
+
+        /* ============ ANIMATIONS (Subtle Only) ============ */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ============ LOBBY SCREEN ============ */
+        .lobby-screen {
+            animation: fadeIn 0.5s ease-out;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 60px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .lobby-screen h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .lobby-screen .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-size: 1.1em;
+            font-weight: 400;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-group input {
+            padding: 16px 24px;
+            font-size: 1em;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            background: var(--light);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 32px;
+            font-size: 1em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #f8fafc;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        /* ============ GAME SCREEN LAYOUT ============ */
+        .game-screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* ============ LEFT SIDEBAR (HISTORY) ============ */
+        .left-sidebar {
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .history {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .history h3 {
+            color: var(--dark);
+            margin-bottom: 16px;
+            font-size: 1.1em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: var(--light);
+            border-left: 3px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            transform: translateX(4px);
+            background: #e0e7ff;
+        }
+
+        .history-time {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ============ GAME HEADER ============ */
+        .game-header {
+            background: var(--card-bg);
+            padding: 24px 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .game-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8em;
+            color: var(--dark);
+        }
+
+        .game-info {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .current-player-info {
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .game-code {
+            background: var(--light);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            border: 2px solid var(--border);
+        }
+
+        .game-code:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .turn-indicator {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            background: var(--warning);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .turn-indicator.my-turn {
+            background: var(--success);
+        }
+
+        /* ============ PLAYER BOARD ============ */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .player-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 16px var(--shadow);
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .player-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .player-card.current-player-card {
+            border-color: #f59e0b;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+        }
+
+        .player-card.dead {
+            opacity: 0.5;
+            filter: grayscale(100%);
+        }
+
+        .player-card.me {
+            border-color: var(--success);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .player-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            color: white;
+            font-weight: 700;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 2px;
+        }
+
+        .player-status {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .player-coins {
+            font-size: 1.8em;
+            color: #f59e0b;
+            margin-bottom: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-roles {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .role-badge {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .role-badge.Duke { background: var(--duke); }
+        .role-badge.Assassin { background: var(--assassin); }
+        .role-badge.Contessa { background: var(--contessa); }
+        .role-badge.Captain { background: var(--captain); }
+        .role-badge.Ambassador { background: var(--ambassador); color: var(--dark); }
+
+        .role-badge.hidden {
+            background: #94a3b8;
+            color: white;
+        }
+
+        /* ============ ACTIONS PANEL ============ */
+        .actions-panel {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .actions-panel h3 {
+            color: var(--dark);
+            margin-bottom: 16px;
+            font-size: 1.1em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .btn-action {
+            padding: 12px 16px;
+            font-size: 0.9em;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            filter: grayscale(100%);
+        }
+
+        /* Action Colors - Match Character Colors */
+        .btn-action.income { background: var(--income); }
+        .btn-action.foreign_aid { background: var(--foreign-aid); }
+        .btn-action.coup { background: var(--coup); }
+        .btn-action.tax { background: var(--duke); }
+        .btn-action.assassinate { background: var(--assassin); }
+        .btn-action.steal { background: var(--captain); }
+        .btn-action.exchange { background: var(--ambassador); color: var(--dark); }
+        .btn-action.pass { background: #64748b; }
+        .btn-action.challenge { background: var(--danger); }
+        .btn-action.block { background: var(--contessa); }
+        .btn-action.accept { background: var(--success); }
+
+        /* ============ MODALS ============ */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        .modal-content h2 {
+            color: var(--dark);
+            margin-bottom: 16px;
+            font-family: 'Playfair Display', serif;
+            font-size: 2em;
+        }
+
+        .modal-content p {
+            margin-bottom: 24px;
+            color: var(--text-muted);
+            font-size: 1em;
+        }
+
+        /* ============ MY CARDS IN MODAL ============ */
+        .my-cards-section {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+
+        .my-cards-section h3 {
+            color: var(--success);
+            font-size: 1.1em;
+            margin-bottom: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .my-cards-display {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .my-card-badge {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-width: 140px;
+            border: 2px solid;
+        }
+
+        .my-card-badge.Duke { border-color: var(--duke); color: var(--duke); }
+        .my-card-badge.Assassin { border-color: var(--assassin); color: var(--assassin); }
+        .my-card-badge.Contessa { border-color: var(--contessa); color: var(--contessa); }
+        .my-card-badge.Captain { border-color: var(--captain); color: var(--captain); }
+        .my-card-badge.Ambassador { border-color: var(--ambassador); color: var(--ambassador); }
+
+        .my-card-emoji {
+            font-size: 2.5em;
+        }
+
+        .my-card-name {
+            font-size: 1em;
+            font-weight: 700;
+        }
+
+        .my-card-ability {
+            font-size: 0.7em;
+            opacity: 0.8;
+            font-weight: 400;
+            text-align: center;
+        }
+
+        .target-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        .target-btn {
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .target-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* ============ ACTION PHASE BUTTONS ============ */
+        .action-phase-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        /* ============ EXCHANGE ROLES MODAL ============ */
+        .exchange-roles-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .role-choice {
+            padding: 16px;
+            background: var(--light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-choice:hover {
+            background: white;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .role-choice.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .role-emoji {
+            font-size: 2em;
+        }
+
+        /* ============ GAME OVER ============ */
+        .game-over-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 3000;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .game-over-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-over-modal {
+            background: var(--card-bg);
+            padding: 60px 40px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.5);
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .game-over-modal h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--dark);
+            font-size: 3em;
+            margin-bottom: 16px;
+        }
+
+        .game-over-modal .winner {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .game-over-modal p {
+            font-size: 1.1em;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+        }
+
+        /* ============ SCROLLBAR ============ */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* ============ NOTIFICATION ============ */
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--success);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            animation: slideInUp 0.3s ease-out;
+            z-index: 4000;
+            font-weight: 600;
+            max-width: 400px;
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        .waiting {
+            opacity: 0.6;
+            text-align: center;
+            padding: 32px;
+            color: var(--text-muted);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1200px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .left-sidebar {
+                position: static;
+                max-height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: 1fr;
+            }
+
+            .lobby-screen {
+                padding: 40px 24px;
+            }
+
+            .lobby-screen h1 {
+                font-size: 2.5em;
+            }
+
+            .actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .modal-content {
+                padding: 32px 20px;
+            }
+
+            .turn-indicator {
+                top: 16px;
+                left: 16px;
+                padding: 10px 16px;
+                font-size: 0.85em;
+            }
+
+            .notification {
+                right: 16px;
+                top: 80px;
+                max-width: calc(100% - 32px);
+            }
+
+            .game-header {
+                padding: 20px;
+            }
+
+            .game-info {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Lobby Screen -->
+    <div id="lobbyScreen" class="lobby-screen">
+        <div class="logo">🎭</div>
+        <h1>COUP</h1>
+        <p class="subtitle">A Game of Deception, Intrigue & Betrayal</p>
+        
+        <div class="input-group">
+            <input type="text" id="playerName" placeholder="Enter your name" maxlength="20">
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="createGame()">🎮 Create Game</button>
+            <button class="btn-secondary" onclick="showJoinModal()">🔗 Join Game</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="game-screen container">
+        <div class="turn-indicator" id="turnIndicator"></div>
+
+        <div class="game-layout">
+            <!-- Left Sidebar - History -->
+            <div class="left-sidebar">
+                <div class="history">
+                    <h3>📜 Game Log</h3>
+                    <div id="gameHistory"></div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Game Header -->
+                <div class="game-header">
+                    <h2>🎭 COUP</h2>
+                    <div class="game-info">
+                        <div class="current-player-info" id="currentPlayerDisplay"></div>
+                        <div class="game-code" id="gameIdDisplay" onclick="copyGameId()" title="Click to copy"></div>
+                    </div>
+                </div>
+
+                <!-- Player Board -->
+                <div class="game-board" id="playerBoard"></div>
+
+                <!-- Actions Panel -->
+                <div class="actions-panel">
+                    <h3>⚔️ Your Actions</h3>
+                    <div class="actions-grid" id="actionsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Join Game Modal -->
+    <div id="joinModal" class="modal">
+        <div class="modal-content">
+            <h2>🔗 Join Game</h2>
+            <p>Enter the 4-character Room Code</p>
+            <input type="text" id="gameIdInput" placeholder="e.g., A1B2" maxlength="4" style="padding: 16px; margin: 16px 0; width: 100%; max-width: 300px; border: 2px solid var(--border); border-radius: 12px; font-size: 1.5em; font-family: 'Courier New', monospace; text-transform: uppercase; text-align: center; letter-spacing: 4px; font-weight: bold;">
+            <div class="modal-buttons">
+                <button class="btn-primary" onclick="joinGame()">Join Game</button>
+                <button class="btn-secondary" onclick="closeJoinModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Target Selection Modal -->
+    <div id="targetModal" class="modal">
+        <div class="modal-content">
+            <h2 id="targetModalTitle">🎯 Select Target</h2>
+            <p id="targetModalDesc"></p>
+            <div class="target-selector" id="targetSelector"></div>
+            <button class="btn-secondary" onclick="closeTargetModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Action Phase Modal (Challenge/Block) -->
+    <div id="actionPhaseModal" class="modal">
+        <div class="modal-content">
+            <h2 id="actionPhaseTitle">⏳ Waiting for Response</h2>
+            <p id="actionPhaseMessage"></p>
+            
+            <!-- MY CARDS SECTION -->
+            <div class="my-cards-section" id="myCardsInModal"></div>
+            
+            <div class="action-phase-container" id="actionPhaseButtons"></div>
+        </div>
+    </div>
+
+    <!-- Exchange Roles Modal -->
+    <div id="exchangeModal" class="modal">
+        <div class="modal-content">
+            <h2>🕊️ Exchange Roles (Ambassador)</h2>
+            <p>Select <strong id="exchangeCount">2</strong> roles to keep. The rest will be returned to the deck.</p>
+            <div class="exchange-roles-display" id="exchangeRolesDisplay"></div>
+            <button class="btn-primary" onclick="confirmExchange()" style="width: 100%; margin-top: 20px;">Confirm Exchange</button>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameOverOverlay" class="game-over-overlay">
+        <div class="game-over-modal">
+            <h1>🎉 VICTORY!</h1>
+            <div class="winner" id="winnerDisplay"></div>
+            <p>Thanks for playing COUP!</p>
+            <div class="modal-buttons">
+                <button class="btn-primary" onclick="restartGame()">🔄 Play Again</button>
+                <button class="btn-danger" onclick="leaveGame()">🚪 Leave Room</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+        let playerId = null;
+        let playerName = null;
+        let gameId = null;
+        let gameState = null;
+        let isMyTurn = false;
+        let characters = {};
+        let isGameStarted = false;
+        let selectedExchangeRoles = [];
+        let currentActionData = null;
+
+        const actionDescriptions = {
+            'income': '💰 Income: Collect 1 coin (cannot be blocked or challenged)',
+            'foreign_aid': '🌍 Foreign Aid: Collect 2 coins (Duke can block)',
+            'coup': '💣 Coup: Eliminate a player (costs 7 coins, cannot be blocked or challenged)',
+            'tax': '👑 Tax: Collect 3 coins (claim Duke, can be challenged)',
+            'assassinate': '🗡️ Assassinate: Eliminate target (costs 3 coins, claim Assassin, Contessa can block)',
+            'steal': '⚓ Steal: Take 2 coins from target (claim Captain, Captain/Ambassador can block)',
+            'exchange': '🕊️ Exchange: Draw 2 cards, return 2 (claim Ambassador, can be challenged)'
+        };
+
+        // ============ SOCKET EVENTS ============
+        socket.on('connect', () => {
+            console.log('✅ Connected to server:', socket.id);
+            playerId = socket.id;
+        });
+
+        socket.on('game_created', (data) => {
+            console.log('✅ Game created:', data);
+            gameId = data.gameId;
+            isGameStarted = false;
+            
+            document.getElementById('gameIdDisplay').textContent = gameId;
+            document.getElementById('lobbyScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('turnIndicator').textContent = '👥 Waiting for players...';
+            
+            clearHistory();
+            addHistoryItem(`Game created! Code: ${gameId}`);
+            addHistoryItem(`Waiting for players to join...`);
+            updateLobbyUI(data.players);
+        });
+
+        socket.on('join_success', (data) => {
+            console.log('✅ Joined game:', data);
+            gameId = data.gameId;
+            isGameStarted = false;
+            
+            document.getElementById('gameIdDisplay').textContent = gameId;
+            document.getElementById('lobbyScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            clearHistory();
+            addHistoryItem(`Joined room: ${gameId}`);
+            updateLobbyUI(data.players);
+            closeJoinModal();
+        });
+
+        socket.on('lobby_update', (data) => {
+            console.log('👥 Lobby update:', data);
+            if (gameId === data.gameId || !gameId) {
+                gameId = data.gameId;
+                if (!isGameStarted) {
+                    updateLobbyUI(data.players);
+                }
+            }
+        });
+
+        socket.on('game_started', (data) => {
+            console.log('🎮 Game started:', data);
+            isGameStarted = true;
+            gameState = data;
+            characters = data.characters;
+            updateGameUI();
+            addHistoryItem('Game started! Roles assigned.');
+            showNotification('Game started! Check your roles.', 'success');
+        });
+
+        socket.on('action_started', (data) => {
+            console.log('🎬 Action started:', data);
+            gameState = data.gameState;
+            currentActionData = data.action;
+            
+            addHistoryItem(data.action.message);
+            updateGameUI();
+
+            // Show action phase modal for non-acting players
+            if (data.action.actorId !== playerId) {
+                if (data.action.challengeable || data.action.blockable) {
+                    showActionPhaseModal(data.action);
+                }
+            }
+        });
+
+        socket.on('action_resolved', (data) => {
+            console.log('✅ Action resolved:', data);
+            gameState = data.gameState;
+            
+            if (data.result.message) {
+                addHistoryItem(data.result.message);
+            }
+            
+            updateGameUI();
+            closeAllModals();
+
+            // Handle exchange
+            if (data.result.exchangeRequired && data.result.exchangeCards) {
+                const myPlayer = gameState.players.find(p => p.id === playerId);
+                if (myPlayer && gameState.currentPlayerId === playerId) {
+                    showExchangeModal(data.result.exchangeCards);
+                }
+            }
+
+            if (gameState.players.filter(p => p.alive).length === 1) {
+                setTimeout(() => {
+                    const winner = gameState.players.find(p => p.alive);
+                    showGameOver(winner.name);
+                }, 1500);
+            }
+        });
+
+        socket.on('challenge_resolved', (data) => {
+            console.log('⚔️ Challenge resolved:', data);
+            gameState = data.gameState;
+            addHistoryItem(data.challenge.message);
+            updateGameUI();
+            closeAllModals();
+
+            if (gameState.players.filter(p => p.alive).length === 1) {
+                setTimeout(() => {
+                    const winner = gameState.players.find(p => p.alive);
+                    showGameOver(winner.name);
+                }, 1500);
+            }
+        });
+
+        socket.on('block_started', (data) => {
+            console.log('🛡️ Block started:', data);
+            gameState = data.gameState;
+            addHistoryItem(data.block.message);
+            updateGameUI();
+
+            // Show challenge option to action player
+            if (currentActionData && currentActionData.actorId === playerId) {
+                showBlockChallengeModal(data.block);
+            } else {
+                closeAllModals();
+            }
+        });
+
+        socket.on('game_over', (data) => {
+            console.log('🏆 Game Over!', data);
+            showGameOver(data.winner);
+        });
+
+        socket.on('error', (message) => {
+            console.error('❌ Error:', message);
+            showNotification(message, 'error');
+        });
+
+        socket.on('disconnect', () => {
+            console.log('❌ Disconnected from server');
+            showNotification('Disconnected from server', 'error');
+        });
+
+        // ============ UI FUNCTIONS ============
+        function createGame() {
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) {
+                showNotification('Please enter your name', 'error');
+                document.getElementById('playerName').focus();
+                return;
+            }
+            playerName = name;
+            console.log('📤 Creating game:', name);
+            socket.emit('create_game', name);
+        }
+
+        function showJoinModal() {
+            document.getElementById('joinModal').classList.add('active');
+            setTimeout(() => {
+                document.getElementById('gameIdInput').focus();
+            }, 100);
+        }
+
+        function closeJoinModal() {
+            document.getElementById('joinModal').classList.remove('active');
+            document.getElementById('gameIdInput').value = '';
+        }
+
+        function joinGame() {
+            const id = document.getElementById('gameIdInput').value.trim().toUpperCase();
+            const name = document.getElementById('playerName').value.trim();
+            
+            if (!id || !name) {
+                showNotification('Please enter room code and your name', 'error');
+                return;
+            }
+
+            if (id.length !== 4) {
+                showNotification('Room code must be 4 characters', 'error');
+                return;
+            }
+
+            console.log('📤 Joining game:', id, name);
+            playerName = name;
+            socket.emit('join_game', id, name);
+        }
+
+        function startGameClick() {
+            if (!gameId) {
+                showNotification('No game selected', 'error');
+                return;
+            }
+            console.log('📤 Starting game:', gameId);
+            socket.emit('start_game', gameId);
+        }
+
+        function restartGame() {
+            // Close game over modal
+            document.getElementById('gameOverOverlay').classList.remove('active');
+            
+            // Clear game history
+            clearHistory();
+            addHistoryItem(`New game starting in room: ${gameId}`);
+            
+            // Reset game started flag
+            isGameStarted = false;
+            
+            // Request new game start
+            console.log('🔄 Restarting game in room:', gameId);
+            socket.emit('start_game', gameId);
+        }
+
+        function leaveGame() {
+            // Reload the page to go back to lobby
+            location.reload();
+        }
+
+        function clearHistory() {
+            const history = document.getElementById('gameHistory');
+            history.innerHTML = '';
+        }
+
+        function copyGameId() {
+            const gameIdSpan = document.getElementById('gameIdDisplay');
+            const text = gameIdSpan.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Room Code copied!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy code', 'error');
+            });
+        }
+
+        function updateLobbyUI(players) {
+            const playerBoard = document.getElementById('playerBoard');
+            playerBoard.innerHTML = '';
+            
+            players.forEach((player) => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.innerHTML = `
+                    <div class="player-header">
+                        <div class="player-avatar">${player.name.charAt(0).toUpperCase()}</div>
+                        <div class="player-info">
+                            <div class="player-name">${player.name}${player.id === playerId ? ' (You)' : ''}</div>
+                            <div class="player-status">Ready</div>
+                        </div>
+                    </div>
+                `;
+                playerBoard.appendChild(card);
+            });
+
+            const container = document.getElementById('actionsContainer');
+            container.innerHTML = `
+                <button class="btn-primary" onclick="startGameClick()" style="grid-column: 1/-1; padding: 14px; font-size: 1em;">
+                    🎮 Start Game (${players.length}/2+)
+                </button>
+            `;
+        }
+
+        function updateGameUI() {
+            if (!gameState || !gameState.players) return;
+
+            const playerBoard = document.getElementById('playerBoard');
+            playerBoard.innerHTML = '';
+
+            gameState.players.forEach((player) => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                
+                if (!player.alive) {
+                    card.classList.add('dead');
+                }
+                
+                if (gameState.currentPlayer === player.name) {
+                    card.classList.add('current-player-card');
+                }
+
+                if (player.id === playerId) {
+                    card.classList.add('me');
+                }
+
+                let rolesHTML = '';
+                
+                if (player.id === playerId && player.roles && Array.isArray(player.roles)) {
+                    player.roles.forEach((role) => {
+                        const char = characters[role] || {};
+                        const emoji = char.emoji || '🎭';
+                        rolesHTML += `<span class="role-badge ${role}">${emoji} ${role}</span>`;
+                    });
+                } else {
+                    for (let i = 0; i < player.roleCount; i++) {
+                        rolesHTML += `<span class="role-badge hidden">🎭 Hidden</span>`;
+                    }
+                }
+
+                const playerInitial = player.name.charAt(0).toUpperCase();
+                const statusText = !player.alive ? 'Eliminated' : (gameState.currentPlayer === player.name ? 'Playing' : 'Waiting');
+
+                card.innerHTML = `
+                    <div class="player-header">
+                        <div class="player-avatar">${playerInitial}</div>
+                        <div class="player-info">
+                            <div class="player-name">${player.name}${player.id === playerId ? ' (You)' : ''}</div>
+                            <div class="player-status">${statusText}</div>
+                        </div>
+                    </div>
+                    <div class="player-coins">
+                        <span>💰</span>
+                        <span>${player.coins}</span>
+                    </div>
+                    <div class="player-roles">${rolesHTML}</div>
+                `;
+
+                playerBoard.appendChild(card);
+            });
+
+            const myPlayer = gameState.players.find(p => p.id === playerId);
+            isMyTurn = gameState.currentPlayer === playerName && myPlayer && myPlayer.alive;
+            
+            const turnIndicator = document.getElementById('turnIndicator');
+            if (isMyTurn) {
+                turnIndicator.textContent = '🔴 YOUR TURN';
+                turnIndicator.classList.add('my-turn');
+            } else {
+                turnIndicator.textContent = `⏳ ${gameState.currentPlayer}'s turn`;
+                turnIndicator.classList.remove('my-turn');
+            }
+
+            document.getElementById('currentPlayerDisplay').textContent = `Current: ${gameState.currentPlayer}`;
+            updateActions();
+        }
+
+        function updateActions() {
+            const container = document.getElementById('actionsContainer');
+            container.innerHTML = '';
+
+            if (!isMyTurn) {
+                const waiting = document.createElement('div');
+                waiting.className = 'waiting';
+                waiting.style.gridColumn = '1/-1';
+                waiting.innerHTML = 'Waiting for your turn...';
+                container.appendChild(waiting);
+                return;
+            }
+
+            const myPlayer = gameState.players.find(p => p.id === playerId);
+            if (!myPlayer) return;
+
+            const actions = [
+                { name: '💰 Income', action: 'income', requires: 0, target: false, tooltip: actionDescriptions.income },
+                { name: '🌍 Foreign Aid', action: 'foreign_aid', requires: 0, target: false, tooltip: actionDescriptions.foreign_aid },
+                { name: '💣 Coup', action: 'coup', requires: 7, target: true, tooltip: actionDescriptions.coup },
+                { name: '👑 Tax', action: 'tax', requires: 0, target: false, tooltip: actionDescriptions.tax },
+                { name: '🗡️ Assassinate', action: 'assassinate', requires: 3, target: true, tooltip: actionDescriptions.assassinate },
+                { name: '⚓ Steal', action: 'steal', requires: 0, target: true, tooltip: actionDescriptions.steal },
+                { name: '🕊️ Exchange', action: 'exchange', requires: 0, target: false, tooltip: actionDescriptions.exchange }
+            ];
+
+            actions.forEach(actionObj => {
+                const btn = document.createElement('button');
+                btn.className = `btn-action ${actionObj.action}`;
+                btn.textContent = actionObj.name;
+                btn.title = actionObj.tooltip;
+                
+                const canAfford = myPlayer.coins >= actionObj.requires;
+                const mustCoup = myPlayer.coins >= 10 && actionObj.action !== 'coup';
+                
+                if (!canAfford || mustCoup) {
+                    btn.disabled = true;
+                } else {
+                    btn.onclick = () => performAction(actionObj.action, actionObj.target);
+                }
+
+                if (mustCoup && actionObj.action !== 'coup') {
+                    btn.title = 'You must Coup with 10+ coins!';
+                }
+
+                container.appendChild(btn);
+            });
+        }
+
+        function performAction(action, requiresTarget = false) {
+            if (!isMyTurn) {
+                showNotification("It's not your turn!", 'error');
+                return;
+            }
+
+            if (requiresTarget) {
+                showTargetModal(action);
+            } else {
+                console.log('📤 Performing action:', action);
+                socket.emit('perform_action', gameId, action, null);
+            }
+        }
+
+        function showTargetModal(action) {
+            const desc = actionDescriptions[action] || action;
+            document.getElementById('targetModalTitle').textContent = `🎯 ${action.replace(/_/g, ' ').toUpperCase()}`;
+            document.getElementById('targetModalDesc').textContent = desc;
+            
+            const selector = document.getElementById('targetSelector');
+            selector.innerHTML = '';
+
+            const targets = gameState.players.filter(p => p.alive && p.id !== playerId);
+
+            if (targets.length === 0) {
+                selector.innerHTML = '<p style="grid-column: 1/-1; color: var(--danger);">No valid targets!</p>';
+                document.getElementById('targetModal').classList.add('active');
+                return;
+            }
+
+            targets.forEach(player => {
+                const btn = document.createElement('button');
+                btn.className = 'target-btn';
+                btn.innerHTML = `<strong>${player.name}</strong><br>💰 ${player.coins} coins`;
+                btn.onclick = () => {
+                    console.log('📤 Performing action with target:', action, player.id);
+                    socket.emit('perform_action', gameId, action, player.id);
+                    closeTargetModal();
+                };
+                selector.appendChild(btn);
+            });
+
+            document.getElementById('targetModal').classList.add('active');
+        }
+
+        function closeTargetModal() {
+            document.getElementById('targetModal').classList.remove('active');
+        }
+
+        function showMyCardsInModal() {
+            const myPlayer = gameState.players.find(p => p.id === playerId);
+            const cardsSection = document.getElementById('myCardsInModal');
+            
+            if (!myPlayer || !myPlayer.roles || myPlayer.roles.length === 0) {
+                cardsSection.innerHTML = '';
+                return;
+            }
+
+            let cardsHTML = '<h3>🎴 Your Cards</h3><div class="my-cards-display">';
+            
+            myPlayer.roles.forEach((role) => {
+                const char = characters[role] || {};
+                const emoji = char.emoji || '🎭';
+                const ability = char.ability || '';
+                
+                cardsHTML += `
+                    <div class="my-card-badge ${role}">
+                        <div class="my-card-emoji">${emoji}</div>
+                        <div class="my-card-name">${role}</div>
+                        <div class="my-card-ability">${ability}</div>
+                    </div>
+                `;
+            });
+            
+            cardsHTML += '</div>';
+            cardsSection.innerHTML = cardsHTML;
+        }
+
+        function showActionPhaseModal(action) {
+            const myPlayer = gameState.players.find(p => p.id === playerId);
+            if (!myPlayer || !myPlayer.alive) return;
+
+            const title = action.challengeable ? '⚔️ Challenge or Allow?' : '🛡️ Block or Allow?';
+            const message = `${action.actor} is performing: ${action.action.replace(/_/g, ' ').toUpperCase()}`;
+            
+            document.getElementById('actionPhaseTitle').textContent = title;
+            document.getElementById('actionPhaseMessage').textContent = message;
+            
+            // Show player's cards in modal
+            showMyCardsInModal();
+            
+            const buttonsContainer = document.getElementById('actionPhaseButtons');
+            buttonsContainer.innerHTML = '';
+
+            const passBtn = document.createElement('button');
+            passBtn.className = 'btn-action pass';
+            passBtn.textContent = '⏭️ Pass';
+            passBtn.onclick = () => {
+                console.log('⏭️ Passing action');
+                socket.emit('pass_action', gameId);
+                closeAllModals();
+            };
+            buttonsContainer.appendChild(passBtn);
+
+            if (action.challengeable) {
+                const challengeBtn = document.createElement('button');
+                challengeBtn.className = 'btn-action challenge';
+                challengeBtn.textContent = '⚔️ Challenge';
+                challengeBtn.onclick = () => {
+                    console.log('⚔️ Challenging action');
+                    socket.emit('challenge_action', gameId, playerId);
+                    closeAllModals();
+                };
+                buttonsContainer.appendChild(challengeBtn);
+            }
+
+            if (action.blockable) {
+                const blockBtn = document.createElement('button');
+                blockBtn.className = 'btn-action block';
+                blockBtn.textContent = '🛡️ Block';
+                blockBtn.onclick = () => {
+                    console.log('🛡️ Blocking action');
+                    socket.emit('block_action', gameId, playerId);
+                    closeAllModals();
+                };
+                buttonsContainer.appendChild(blockBtn);
+            }
+
+            document.getElementById('actionPhaseModal').classList.add('active');
+        }
+
+        function showBlockChallengeModal(blockData) {
+            const message = `${blockData.blocker} claims ${blockData.claimedRole} and is blocking!`;
+            
+            document.getElementById('actionPhaseTitle').textContent = '🛡️ Block Declared!';
+            document.getElementById('actionPhaseMessage').textContent = message;
+            
+            // Show player's cards in modal
+            showMyCardsInModal();
+            
+            const buttonsContainer = document.getElementById('actionPhaseButtons');
+            buttonsContainer.innerHTML = '';
+
+            const acceptBtn = document.createElement('button');
+            acceptBtn.className = 'btn-action accept';
+            acceptBtn.textContent = '✅ Accept Block';
+            acceptBtn.onclick = () => {
+                console.log('✅ Accepting block');
+                socket.emit('accept_block', gameId);
+                closeAllModals();
+            };
+            buttonsContainer.appendChild(acceptBtn);
+
+            const challengeBtn = document.createElement('button');
+            challengeBtn.className = 'btn-action challenge';
+            challengeBtn.textContent = '⚔️ Challenge Block';
+            challengeBtn.onclick = () => {
+                console.log('⚔️ Challenging block');
+                socket.emit('challenge_block', gameId, playerId);
+                closeAllModals();
+            };
+            buttonsContainer.appendChild(challengeBtn);
+
+            document.getElementById('actionPhaseModal').classList.add('active');
+        }
+
+        function showExchangeModal(allCards) {
+            const myPlayer = gameState.players.find(p => p.id === playerId);
+            if (!myPlayer) return;
+
+            const keepCount = myPlayer.roleCount || 2;
+            document.getElementById('exchangeCount').textContent = keepCount;
+
+            selectedExchangeRoles = [];
+            const display = document.getElementById('exchangeRolesDisplay');
+            display.innerHTML = '';
+
+            allCards.forEach((role) => {
+                const char = characters[role] || {};
+                const roleDiv = document.createElement('div');
+                roleDiv.className = 'role-choice';
+                roleDiv.innerHTML = `
+                    <div class="role-emoji">${char.emoji || '🎭'}</div>
+                    <div style="font-size: 0.9em;">${role}</div>
+                `;
+                roleDiv.onclick = () => toggleExchangeRole(roleDiv, role, keepCount);
+                display.appendChild(roleDiv);
+            });
+
+            document.getElementById('exchangeModal').classList.add('active');
+        }
+
+        function toggleExchangeRole(element, role, maxCount) {
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+                selectedExchangeRoles = selectedExchangeRoles.filter(r => r !== role);
+            } else {
+                if (selectedExchangeRoles.length < maxCount) {
+                    element.classList.add('selected');
+                    selectedExchangeRoles.push(role);
+                } else {
+                    showNotification(`You can only keep ${maxCount} roles!`, 'error');
+                }
+            }
+        }
+
+        function confirmExchange() {
+            const myPlayer = gameState.players.find(p => p.id === playerId);
+            const keepCount = myPlayer ? myPlayer.roleCount : 2;
+
+            if (selectedExchangeRoles.length !== keepCount) {
+                showNotification(`Select exactly ${keepCount} roles to keep!`, 'error');
+                return;
+            }
+
+            console.log('📤 Exchanging roles:', selectedExchangeRoles);
+            socket.emit('exchange_roles', gameId, playerId, selectedExchangeRoles);
+            document.getElementById('exchangeModal').classList.remove('active');
+            selectedExchangeRoles = [];
+        }
+
+        function closeAllModals() {
+            document.getElementById('targetModal').classList.remove('active');
+            document.getElementById('actionPhaseModal').classList.remove('active');
+            document.getElementById('exchangeModal').classList.remove('active');
+        }
+
+        function showGameOver(winner) {
+            document.getElementById('winnerDisplay').textContent = `${winner} is the SUPREME LEADER! 👑`;
+            document.getElementById('gameOverOverlay').classList.add('active');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = `notification ${type}`;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.remove();
+            }, 4000);
+        }
+
+        function addHistoryItem(message) {
+            const history = document.getElementById('gameHistory');
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            
+            const time = new Date().toLocaleTimeString();
+            item.innerHTML = `
+                <div>${message}</div>
+                <div class="history-time">${time}</div>
+            `;
+            
+            history.insertBefore(item, history.firstChild);
+
+            if (history.children.length > 30) {
+                history.removeChild(history.lastChild);
+            }
+        }
+
+        // ============ KEYBOARD SHORTCUTS ============
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const playerNameInput = document.getElementById('playerName');
+                const gameIdInput = document.getElementById('gameIdInput');
+
+                if (document.activeElement === playerNameInput && document.getElementById('lobbyScreen').style.display !== 'none') {
+                    createGame();
+                } else if (document.activeElement === gameIdInput) {
+                    joinGame();
+                }
+            }
+        });
+
+        // Auto-uppercase room code input
+        document.getElementById('gameIdInput').addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase();
+        });
+
+        // Prevent accidental page refresh during game
+        window.addEventListener('beforeunload', (e) => {
+            if (isGameStarted && gameState && gameState.players.filter(p => p.alive).length > 1) {
+                e.preventDefault();
+                e.returnValue = 'Game in progress. Are you sure you want to leave?';
+                return e.returnValue;
+            }
+        });
+
+        console.log('🎭 COUP - Online Card Game Loaded Successfully!');
+    </script>
+</body>
+</html>
